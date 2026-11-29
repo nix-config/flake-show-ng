@@ -1,5 +1,6 @@
 {
   lib,
+  pkgs,
   git,
   nixVersions,
   rustPlatform,
@@ -24,6 +25,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   preCheck = ''
     export NIX_CONFIG="extra-experimental-features = nix-command flakes"
+    export NIX_PATH="nixpkgs=${pkgs.path}"
   '';
 
   meta = {
