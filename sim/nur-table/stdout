@@ -1,0 +1,4 @@
+Name                 Attribute                               Description
+───────────────────  ──────────────────────────────────────  ───────────────────────────────────────────────────────────
+alpha-1.0            nur.repos.<name>.alpha                  Alpha package
+beta-2.0             nur.repos.<name>.beta                   Beta package

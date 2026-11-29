@@ -2,14 +2,13 @@ use std::io::{ErrorKind, Write};
 use std::process::ExitCode;
 
 use clap::Parser;
+use flake_show_ng::app;
 use flake_show_ng::cli::Cli;
 use flake_show_ng::error::Error;
-use flake_show_ng::pipeline;
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    let flake = cli.flake.clone();
-    match pipeline::run(cli.into_filters(), &flake).and_then(write_stdout) {
+    match app::run(cli).and_then(write_stdout) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             // Clap reserves exit code 2 for usage errors.

@@ -1,10 +1,12 @@
+pub mod app;
 pub mod attrpath;
 pub mod cli;
 pub mod error;
 pub mod filter;
+pub mod flake;
 pub mod legacy;
 pub mod model;
 pub mod nix;
-pub mod pipeline;
+pub mod nur;
 pub mod prune;
 pub mod render;

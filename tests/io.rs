@@ -180,6 +180,11 @@ fn body_after_first_line(bytes: &[u8]) -> &[u8] {
     }
 }
 
+fn has_root_line(bytes: &[u8]) -> bool {
+    let first = strip_ansi(&first_line(bytes));
+    first.starts_with("path:") || first.starts_with("git+file://")
+}
+
 /// `nix flake show` colors its output unconditionally when stdout is not a tty.
 fn strip_ansi(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
@@ -362,7 +367,12 @@ fn evaluate(sample: &Sample, expected: &Expected, bin: &str, work: &Path) -> Vec
         if !plain.starts_with("git+file://") {
             problems.push(format!("fsn root line is not git+file://: {plain:?}"));
         }
-    } else if (expected.stdout.is_some() || expected.show.is_some()) && got_exit == 0 {
+    } else if expected
+        .stdout
+        .as_ref()
+        .is_some_and(|bytes| has_root_line(bytes))
+        && got_exit == 0
+    {
         let first = strip_ansi(&first_line(&out.stdout));
         if !first.starts_with("path:") || !first.contains("narHash=") {
             problems.push(format!(
@@ -373,8 +383,14 @@ fn evaluate(sample: &Sample, expected: &Expected, bin: &str, work: &Path) -> Vec
     }
 
     if let Some(want) = &expected.stdout {
-        let want_body = body_after_first_line(want);
-        let got_body = body_after_first_line(&out.stdout);
+        let (want_body, got_body) = if has_root_line(want) {
+            (
+                body_after_first_line(want),
+                body_after_first_line(&out.stdout),
+            )
+        } else {
+            (want.as_slice(), out.stdout.as_slice())
+        };
         if want_body != got_body {
             problems.push(describe_bytes("stdout body", want_body, got_body));
         }

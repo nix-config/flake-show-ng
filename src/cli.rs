@@ -10,7 +10,7 @@ use crate::filter::Filters;
     name = "fsn",
     version,
     disable_version_flag = true,
-    about = "Show the complete tree of the current directory's flake outputs",
+    about = "Show the complete tree of a flake's outputs",
     after_help = HELP_TAIL
 )]
 pub struct Cli {
@@ -35,6 +35,10 @@ pub struct Cli {
     #[arg(short = 'f', long = "flake", value_name = "PATH", default_value = ".")]
     pub flake: PathBuf,
 
+    /// Show a NUR package table instead of the flake output tree
+    #[arg(short = 'n', long = "nur")]
+    pub nur: bool,
+
     /// Print version and exit.
     // Required by clap-derive to define `-v` (`ArgAction::Version` prints,
     // and exits during parsing), so it is never read as a value.
@@ -52,10 +56,25 @@ Examples:
   fsn -p packages,legacyPackages         # same, comma-separated
   fsn -e                                 # keep parts whose subtree is empty
   fsn -i                                 # allow import-from-derivation
+  fsn -n                                 # NUR package table
 
 Runtime dependency: nix >= 2.34.8.";
 
+#[derive(Debug)]
+pub enum Mode {
+    Tree(Filters),
+    Nur,
+}
+
 impl Cli {
+    pub fn into_mode(self) -> Mode {
+        if self.nur {
+            Mode::Nur
+        } else {
+            Mode::Tree(self.into_filters())
+        }
+    }
+
     pub fn into_filters(self) -> Filters {
         Filters::new(&self.parts, self.allow_ifd, self.empty)
     }
@@ -95,6 +114,15 @@ mod tests {
     }
 
     #[test]
+    fn parses_nur() {
+        let cli = Cli::try_parse_from(["fsn", "-n"]).unwrap();
+        assert!(cli.nur);
+        let cli = Cli::try_parse_from(["fsn", "--nur", "-f", "../nur"]).unwrap();
+        assert!(cli.nur);
+        assert_eq!(cli.flake, PathBuf::from("../nur"));
+    }
+
+    #[test]
     fn parses_flake_path() {
         let cli = Cli::try_parse_from(["fsn"]).unwrap();
         assert_eq!(cli.flake, PathBuf::from("."));
@@ -123,6 +151,18 @@ mod tests {
         assert!(Cli::try_parse_from(["fsn", "-p", "a..b"]).is_err());
         assert!(Cli::try_parse_from(["fsn", "-p", ".a"]).is_err());
         assert!(Cli::try_parse_from(["fsn", "-p", "a."]).is_err());
+    }
+
+    #[test]
+    fn mode_selects_nur_or_tree() {
+        let cli = Cli::try_parse_from(["fsn", "-p", "a.b"]).unwrap();
+        match cli.into_mode() {
+            Mode::Tree(filters) => assert_eq!(filters.parts.roots, vec![p("a.b")]),
+            Mode::Nur => panic!("expected tree mode"),
+        }
+
+        let cli = Cli::try_parse_from(["fsn", "-n"]).unwrap();
+        assert!(matches!(cli.into_mode(), Mode::Nur));
     }
 
     #[test]

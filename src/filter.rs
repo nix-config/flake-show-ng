@@ -1,4 +1,4 @@
-//! Keeping the three filters in one value makes their pipeline order explicit
+//! Keeping the three filters in one value makes their execution order explicit
 //! and keeps the emptiness policy out of the orchestration code.
 
 use crate::attrpath::AttrPath;

@@ -42,7 +42,7 @@ fn style_warnings(stderr: &[u8]) -> Vec<u8> {
     out
 }
 
-fn forward_stderr(stderr: &[u8]) {
+pub(crate) fn forward_stderr(stderr: &[u8]) {
     let styled = std::io::stderr()
         .is_terminal()
         .then(|| style_warnings(stderr));
