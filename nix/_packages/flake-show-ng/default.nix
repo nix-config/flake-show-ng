@@ -9,11 +9,11 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "flake-show-ng";
-  version = "0.2.0";
+  version = "0.2.1";
 
   src = ../../..;
 
-  cargoHash = "sha256-/UW0ZLyyn+AOu90vqkK0XSe4yVMLHZuzTwJJ4gb3hI8=";
+  cargoHash = "sha256-e/0/yZUxf28p97xz/mwTK1cd4aBc68t5drRcxMsXsnU=";
 
   doCheck = true;
 
