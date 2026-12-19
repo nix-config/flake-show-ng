@@ -18,11 +18,11 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "flake-show-ng";
-  version = "0.2.1";
+  version = "0.2.2";
 
   src = ../../..;
 
-  cargoHash = "sha256-e/0/yZUxf28p97xz/mwTK1cd4aBc68t5drRcxMsXsnU=";
+  cargoHash = "sha256-0DjRcRT1RBb/x8bHv8HjHSNe/AZ6Y8dsGFNsMIsT1h8=";
 
   doCheck = true;
 
