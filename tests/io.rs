@@ -185,7 +185,8 @@ fn has_root_line(bytes: &[u8]) -> bool {
     first.starts_with("path:") || first.starts_with("git+file://")
 }
 
-/// `nix flake show` colors its output unconditionally when stdout is not a tty.
+/// Older Nix versions color `nix flake show` unconditionally even when stdout
+/// is not a tty; newer ones may omit ansi, so strip it before comparing.
 fn strip_ansi(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
     let mut chars = input.chars().peekable();
@@ -358,14 +359,15 @@ fn evaluate(sample: &Sample, expected: &Expected, bin: &str, work: &Path) -> Vec
 
     if let Some(show_first) = live_show {
         let fsn_first = first_line(&out.stdout);
-        if fsn_first != show_first {
+        let fsn_plain = strip_ansi(&fsn_first);
+        let show_plain = strip_ansi(&show_first);
+        if fsn_plain != show_plain {
             problems.push(format!(
-                "root line mismatch: fsn={fsn_first:?}, show={show_first:?}"
+                "root line mismatch: fsn={fsn_plain:?}, show={show_plain:?}"
             ));
         }
-        let plain = strip_ansi(&fsn_first);
-        if !plain.starts_with("git+file://") {
-            problems.push(format!("fsn root line is not git+file://: {plain:?}"));
+        if !fsn_plain.starts_with("git+file://") {
+            problems.push(format!("fsn root line is not git+file://: {fsn_plain:?}"));
         }
     } else if expected
         .stdout
